@@ -1,0 +1,1 @@
+RapidMVC breaks your code up into "Contexts". Each Context encapsulates a subset of your data, mapping (binding) it to unique keys. This data can then be accessed either directly or using property injection within the views. RapidMVC also provides a signal-command api to execute pieces of code without any knowledge of its owner. This promotes IoC (inversion of control) workflow.
