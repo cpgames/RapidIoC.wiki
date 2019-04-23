@@ -11,17 +11,33 @@ We've just bound 42 to "myContext" that can be directly accessed via "myKey" str
 
 Alternatively, it can be automatically injected into property by adding `[Inject]` attribute **as long as the view is registered with the same context**:
 
-    class MyClass : View
+    class MyView : View
     {
         public override string ContextName => "myContext";
 
         [Inject("myKey")]
         public int StoredData { get; set; }
         
-        public MyClass()
+        public MyView()
         {
                 //StoredData == null
                 RegisterWithContext()
                 //StoredData == 42
         }
     }
+
+    MyView myView = new MyView();
+    //myView.StoredData == null
+    myView.RegisterWithContext();
+    //as soon as view is registered with context its properties are injected
+    //myView.StoredData == 42
+
+Once you no longer need this binding, clean it up with `Unbind` method:
+
+    Rapid.Unbind("myKey", "myContext");
+
+Our context "myContext" will clean up automatically once it has no registered binding or views, so in case of this example we also need to unregister MyView:
+
+    //Rapid.Contexts.Count == 1
+    myView.UnregisterFromContext();
+    //Rapid.Contexts.Count == 0
