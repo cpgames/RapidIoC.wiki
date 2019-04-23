@@ -18,7 +18,7 @@ Once you no longer need this binding, clean it up with `Unbind` method:
 This is a good practice to follow, because contexts will also be cleaned up once they have no more bindings (or views, see below) registered with them, thus avoiding memory leaks.
 
 ### Views
-Rapid provides a concept of a View. This is a class deriving from `IView` interface that can be registered with a context to automatically inject properties. This is achieved by adding `[Inject]` attribute to its public properties. However for properties to be injected, a view **needs to be registered with the same context**:
+Rapid provides a concept of a View. This is a class deriving from `IView` interface that can be registered with a context to automatically inject properties. This is known as Dependency Injection (DI). It is achieved by adding `[Inject]` attribute to its public properties that need to be injected. However for properties to be injected, a view **needs to be registered with the same context**:
 
     class MyView : View
     {
@@ -36,7 +36,7 @@ Rapid provides a concept of a View. This is a class deriving from `IView` interf
 
 If you don't want to derive from View class, you are free to implement your own as long as it implements `IView` interface.
 
-
+In a real world scenario, you would more likely inject interfaces rather than concrete classes or even primitives like we do in this example. This both, provides another layer of abstraction, and maintains code reusability.
 
 Our context "myContext" will clean up automatically once it has no registered binding or views, so in case of this example we also need to unregister MyView:
 
@@ -116,6 +116,14 @@ Once you no longer have use for the signal, it is recommended to clear it of all
     mySignal.ClearCommands();
     Console.WriteLine(mySignal.CommandCount); // = 0, no commands mapped to mySignal
 
+Alternatively, if you want your command to execute only once and then remove itself from the signal, you can add it with a `once` flag:
+
+    Signal mySignal = new Signal();
+    mySignal.AddCommand(() => { Console.WriteLine("MyCommand was executed!"); }, null, true);
+    Console.WriteLine(mySignal.CommandCount); // = 1
+    mySignal.Dispatch(); //"MyCommand was executed!" printed to console
+    Console.WriteLine(mySignal.CommandCount); // = 0, no commands mapped to mySignal
+
 ### Command keys
 You also can map a command to a specific key, in case you want to unsubscribe a specific command from that signal later:
 
@@ -164,4 +172,34 @@ If you require more than 2 parameters, you can either implement your own Signal<
     mySignal.Dispatch(new MyModel { a = 1, b = 2, c = "Custom model" });
 
 ### Command views
-CommandView is a hybrid of Command and View. CommandViews both register with their context, injecting local properties, as well as map to their signals. CommandViews do not need to be manually registered with context, it is done automatically as soon as they are added to signal.
+CommandView is a hybrid of Command and View. CommandView both registers with a context, injecting member properties, as well as connects to a signal. However it does not need to be manually registered with context, it is done automatically as soon as they are added to signal. But it needs to be disconnected from a signal to be unregistered to avoid memory leaks. This can be done either with passing the `once` flag, or calling `RemoveCommand` or `ClearCommands` on a signal. e.g.:
+
+    public class CommandData
+    {
+        public int n;
+    }
+
+    class MyCommandView : CommandView<int>
+    {
+        //Injecting by <CommandData> type, no key necessary
+        [Inject]
+        public CommandData CommandData { get; set; }
+
+        public override string ContextName => "myContext";
+
+        public override void Execute(int value)
+        {
+            CommandData.n += value;
+        }
+    }
+
+    //create new instance of CommandData and bind it to "myContext" using its type as key
+    Rapid.Bind<CommandData>("myContext"); 
+    Signal<int> mySignal = new Signal<int>(); //signal's generic arguments must match that of command connected to it
+    mySignal.AddCommand<MyCommandView>(true); //passing true will disconnect it immediately after execution
+    mySignal.Dispatch(5);
+    var commandData = (CommandData)Rapid.GetBindingValue<CommandData>("myContext");
+    Console.WriteLine(commandData.n); //= 5
+    Rapid.Unbind<CommandData>("myContext"); //clean it up once we're done with it
+
+As you can see, this provides a very convenient set of tools to decouple functionality of your code, as well as a way to inject required information while being agnostic of its owners. This is the fundamentals of inversion of control (IoC) paradigm. 
