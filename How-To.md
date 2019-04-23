@@ -1,0 +1,69 @@
+## Injection
+RapidMVC works around **Contexts**. Each Context encapsulates a subset of your data, mapping (binding) it to unique keys. Contexts are automatically created as soon as you bind something to one or register a view with one, so you **never need to create a context manually**. e.g.
+
+    string context = "myContext"; 
+    string key = "myKey";
+    int data = 42;
+    Rapid.Bind(key, data, context);
+
+We've just bound 42 to "myContext" that can be directly accessed via "myKey" string key from anywhere in the program:
+
+    int storedData = (int)Rapid.GetBindingValue("myKey", "myContext"); //StoredData == 42
+
+Alternatively, it can be automatically injected into property by adding `[Inject]` attribute **as long as the view is registered with the same context**:
+
+    class MyView : View
+    {
+        public override string ContextName => "myContext";
+
+        [Inject("myKey")]
+        public int StoredData { get; set; }
+    }
+
+    MyView myView = new MyView();
+    Console.WriteLine(myView.StoredData); // = 0, view isn't registered with context yet
+    myView.RegisterWithContext();
+    //as soon as view is registered with context its properties are injected
+    Console.WriteLine(myView.StoredData); // = 42
+
+Once you no longer need this binding, clean it up with `Unbind` method:
+
+    Rapid.Unbind("myKey", "myContext");
+
+Our context "myContext" will clean up automatically once it has no registered binding or views, so in case of this example we also need to unregister MyView:
+
+    Console.WriteLine(Rapid.Contexts.Count); // = 1, myContext still contains myView
+    myView.UnregisterFromContext();
+    Console.WriteLine(Rapid.Contexts.Count); // = 0, myContext had nothing registered or binded to it and was destroyed
+
+***
+
+## Dynamic Injection
+A nice feature about RapidMVC is there is no bind-then-inject requirement. This means that you can register a view with injected properties before they were binded. Once a property is binded, all respective views with property binded to this key will be updated. Here is an example:
+
+    class MyView : View
+    {
+        public override string ContextName => "myContext";
+
+        [Inject("myKey")]
+        public int StoredData { get; set; }
+    }
+
+    MyView myView = new MyView();
+    myView.RegisterWithContext();
+    Console.WriteLine(myView.StoredData); // = 0 because nothing was
+
+    //now bind the value to "myKey" sometime later
+    Rapid.Bind("myKey", 42, "myContext");
+
+    //now myView.StoredData property is updated
+    Console.WriteLine(myView.StoredData); // = 42
+
+Dynamic injection also works if you need to update a binding at runtime, i.e. you don't need to worry about manually notifying views or updating properties:
+
+    // when you bind to the same key within the same context, new binding is not created, rather its value is updated
+    // and all injected properties are updated automatically
+    Rapid.Bind("myKey", 12, "myContext"); //bind something else to "myKey"
+    Console.WriteLine(myView.StoredData); // = 12
+    Rapid.Bind("myKey", 7, "myContext"); //bind something else to "myKey"
+    Console.WriteLine(myView.StoredData); // = 7
