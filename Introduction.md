@@ -17,13 +17,6 @@ Alternatively, it can be automatically injected into property by adding `[Inject
 
         [Inject("myKey")]
         public int StoredData { get; set; }
-        
-        public MyView()
-        {
-                //StoredData == null
-                RegisterWithContext()
-                //StoredData == 42
-        }
     }
 
     MyView myView = new MyView();
