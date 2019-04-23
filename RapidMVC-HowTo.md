@@ -67,3 +67,45 @@ Dynamic injection also works if you need to update a binding at runtime, i.e. yo
     Console.WriteLine(myView.StoredData); // = 12
     Rapid.Bind("myKey", 7, "myContext"); //bind something else to "myKey"
     Console.WriteLine(myView.StoredData); // = 7
+
+***
+
+## Signals and Commands
+### Basics
+Signals and commands are a way to execute portions of code without requiring knowledge of objects that own it. In simpler terms, it's a way to say (broadcast) "Hey everyone listening to this signal, it's just been dispatched, do your thing!". Here is a simple example:
+
+    class MyCommand : Command
+    {
+        public override void Execute()
+        {
+            Console.WriteLine("MyCommand was executed!");
+        }
+    }
+
+    Signal mySignal = new Signal();
+    mySignal.AddCommand(MyCommand);
+    mySignal.Dispatch(); //"MyCommand was executed!" printed to console
+
+However you do not need to create a Command class for every simple procedure. Signals also accept lambda functions:
+
+    Signal mySignal = new Signal();
+    mySignal.AddCommand(() => { Console.WriteLine("MyCommand was executed!"); });
+    mySignal.Dispatch(); //"MyCommand was executed!" printed to console
+
+Once you no longer have use for the signal, it is recommended to clear it of all commands, this not only detaches the commands from the signal, but also executes `Release()` on all command objects, in case they are using any resources:
+
+    mySignal.ClearCommands();
+    Console.WriteLine(mySignal.CommandCount); // = 0, no commands mapped to mySignal
+
+### Command keys
+You also can map a command to a specific key, in case you want to unsubscribe a specific command from that signal later:
+
+    Signal mySignal = new Signal();
+    mySignal.AddCommand(
+        () => { Console.WriteLine("MyCommand was executed!"); },
+        "myCommand");
+    mySignal.Dispatch(); //"MyCommand was executed!" printed to console
+    mySignal.RemoveCommand("myCommand");
+    mySignal.Dispatch(); // nothing is printed
+
+Note: when you don't specify any key while mapping a command, internally Rapid generates a random unique key for a command, and there is no other way to remove that command besides calling `mySignal.ClearCommands();`.
