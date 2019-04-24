@@ -15,6 +15,12 @@ Here's a simple example:
         public int StoredData { get; set; }
     }
 
+    //Bind 42 to "myKey" in local context "myContext"
+    string context = "myContext"; 
+    string key = "myKey";
+    int data = 42;
+    Rapid.Bind(key, data, context);
+
     MyView myView = new MyView();
     Console.WriteLine(myView.StoredData); // = 0, view isn't registered with context yet
     myView.RegisterWithContext();
@@ -23,10 +29,26 @@ Here's a simple example:
 
 As mentioned earlier, if you don't want to derive from View class, you are free to implement your own as long as it implements `IView` interface.
 
-In a real world scenario, you would more likely inject interfaces rather than concrete classes or even primitives like we do in this example. This both, provides another layer of abstraction, and maintains code reusability.
-
 Our context "myContext" will clean up automatically once it has no registered binding or views, so in case of this example we also need to unregister MyView:
 
     Console.WriteLine(Rapid.Contexts.Count); // = 1, myContext still contains myView
     myView.UnregisterFromContext();
+    Rapid.Unbind("myKey", "myContext");
     Console.WriteLine(Rapid.Contexts.Count); // = 0, myContext had nothing registered or binded to it and was destroyed
+
+Note: the order of binding and class registration is actually not important. As soon as a value is binded to a key, all injected properties will be automatically updated (see Dynamic Injections).
+
+***
+
+In a real world scenario, you would more likely inject interfaces rather than concrete classes or even primitives like we do in this example. This both, provides another layer of abstraction, and maintains code reusability. For example:
+
+    Rapid.Bind<IResourceManager>(new SystemResourceManager());
+
+    class Consumer : View
+    {
+        [Inject]
+        public IResourceManager ResourceManager { get; set; }
+
+        // ... etc
+
+In this case `Consumer` does not know what type resource manager is, it only has access to its public interface.
