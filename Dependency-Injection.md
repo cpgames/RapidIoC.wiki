@@ -53,7 +53,7 @@ Our context "myContext" will clean up automatically once it has no registered bi
 
 ***
 
-### Keys
+### Keys and KeyFactories
 Key is another construct of Rapid. A key is used to find existing binding in a context or a command in a signal (see Signals). Currently RapidMVC supports 3 types of keys:
 * NameKey - a key that is identified by a string.
 * TypeKey - a key that is identified by object's System.Type. This is useful when you have custom models or views. e.g.:
