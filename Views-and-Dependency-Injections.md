@@ -36,7 +36,7 @@ Our context "myContext" will clean up automatically once it has no registered bi
     Rapid.Unbind("myKey", "myContext");
     Console.WriteLine(Rapid.Contexts.Count); // = 0, myContext had nothing registered or binded to it and was destroyed
 
-Note: the order of binding and class registration is actually not important. As soon as a value is binded to a key, all injected properties will be automatically updated (see Dynamic Injections).
+Note: the order of binding and class registration is actually not important. As soon as a value is binded to a key, all injected properties will be automatically updated (see [Dynamic Injections](https://github.com/cpgames/RapidMVC/wiki/Dynamic-Injections)).
 
 ***
 
