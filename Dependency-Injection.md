@@ -1,5 +1,6 @@
-## Basics
-**Context** is the central piece of RapidMVC. Each Context encapsulates a subset of your data, mapping (binding) it to unique keys. Think of them as extended dictionaries of data. Contexts are automatically created as soon as you bind something to one or register a view with one, so you **never need to create a context manually**. e.g.
+## Contexts and Bindings
+**Context** is the central piece of RapidMVC. Each Context encapsulates a subset of your data. It is composed of a collection of bindings. A **Binding** is an object containing 3 things: unique key (see Keys), a value, and a collection of property references. 
+Think of contexts as extended dictionaries of data where bindings are fancy keyvalue pairs comprising this dictionary. Contexts are automatically created as soon as you bind something to one or register a view with one, so you **never need to create a context manually**. e.g.
 
     string context = "myContext"; 
     string key = "myKey";
@@ -16,9 +17,14 @@ Once you no longer need this binding, clean it up with `Unbind` method:
 
 This is a good practice to follow, because contexts will also be cleaned up once they have no more bindings (or views, see below) registered with them, thus avoiding memory leaks.
 
+In the example below we've binded value to a _local_ context. It limits access to data only to local views and bindings. Rapid also provides _root_ (aka global) context which is never deleted, and its bindings can be accessed from within entire application or any context. There are few things worth keeping in mind when dealing with root context: 
+* Accessing (or injecting) a binding value from within a local context, will also search root context if local context does not have it.
+* If local binding(s) with key _x_ already exist(s) in any of local contexts, and a root binding with key _x_ is then created, (all) local binding(s) with key _x_ will be _joined_ to the root binding, transferring all of their subscribers to the root binding, then these bindings will be removed from their respective local contexts leaving only one root binding.
+* Following the above statement, you can only have one binding for each unique key per context, think of it like dictionary where every key is unique.
+
 ***
 
-### Views
+### Views and Dependency Injection
 Rapid provides a concept of a View. This is a class deriving from `IView` interface that can be registered with a context to automatically inject properties. This is known as Dependency Injection (DI). It is achieved by adding `[Inject]` attribute to its public properties that need to be injected. However for properties to be injected, a view **needs to be registered with the same context**:
 
     class MyView : View
