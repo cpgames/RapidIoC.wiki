@@ -31,7 +31,7 @@ As mentioned earlier, if you don't want to derive from View class, you are free 
 
 Our context "myContext" will clean up automatically once it has no registered binding or views, so in case of this example we also need to unregister MyView:
 
-    Console.WriteLine(Rapid.Contexts.Count); // = 1, myContext still contains myView
+    Console.WriteLine(Rapid.Contexts.Count); // = 1, myContext still contains myView and "myKey" binding
     myView.UnregisterFromContext();
     Rapid.Unbind("myKey", "myContext");
     Console.WriteLine(Rapid.Contexts.Count); // = 0, myContext had nothing registered or binded to it and was destroyed
