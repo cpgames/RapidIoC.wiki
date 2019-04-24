@@ -31,4 +31,4 @@ Alternatively, if you want your command to execute only once and then remove its
     mySignal.Dispatch(); //"MyCommand was executed!" printed to console
     Console.WriteLine(mySignal.CommandCount); // = 0, no commands mapped to mySignal
 
-If you notice, `mySignal.AddCommand(() => { Console.WriteLine("MyCommand was executed!"); }, null, true);` second parameter is `null`, this is command key (see Command Keys). When we pass nothing for command key, a unique UidKey is generated (see Keys and KeyFactories).
+If you notice, `mySignal.AddCommand(() => { Console.WriteLine("MyCommand was executed!"); }, null, true);` second parameter is `null`, this is command key (see Command Keys). When we pass nothing for command key, a unique `UidKey` is generated (see Keys and KeyFactories).
