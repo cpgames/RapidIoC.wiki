@@ -12,7 +12,7 @@ Signals can also pass one or two parameters to their connected commands. This is
     // Answer to life the universe and everything:
     // 42
 
-If you require more than 2 parameters, you can either implement your own Signal<type1,type2,type3,...> or (I would recommend) encapsulate your data in a model:
+If you require more than 2 parameters, you can either implement your own `Signal<type1,type2,type3,...>` or I would recommend, encapsulate your data in a model:
 
     class MyModel
     {
