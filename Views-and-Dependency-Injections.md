@@ -1,4 +1,4 @@
-Rapid provides a concept of a **View**. This is a class deriving from `IView` interface that needs to be registered with a _local_ context (see [Contexts and Bindings](https://github.com/cpgames/RapidMVC/wiki/Contexts-and-Bindings)) to automatically inject properties. This process is known as **Dependency Injection (DI)**. 
+Rapid provides a concept of a **View**. This is a class deriving from `IView` interface that needs to be registered with a _local_ context (see [Contexts and Bindings](https://github.com/cpgames/RapidIoC/wiki/Contexts-and-Bindings)) to automatically inject properties. This process is known as **Dependency Injection (DI)**. 
 To inject a property, the following requirements need to be met:
 * Your class derives from View or implements IView.
 * Your class has a public property with getter and setter and `[Inject]` attribute.
@@ -36,7 +36,7 @@ Our context "myContext" will clean up automatically once it has no registered bi
     Rapid.Unbind("myKey", "myContext");
     Console.WriteLine(Rapid.Contexts.Count); // = 0, myContext had nothing registered or binded to it and was destroyed
 
-Note: the order of binding and class registration is actually not important. As soon as a value is binded to a key, all injected properties will be automatically updated (see [Dynamic Injections](https://github.com/cpgames/RapidMVC/wiki/Dynamic-Injections)).
+Note: the order of binding and class registration is actually not important. As soon as a value is binded to a key, all injected properties will be automatically updated (see [Dynamic Injections](https://github.com/cpgames/RapidIoC/wiki/Dynamic-Injections)).
 
 ***
 
