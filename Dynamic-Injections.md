@@ -1,4 +1,4 @@
-A convenient feature about RapidMVC is there is no bind-then-inject order requirement. This means that you can register a view with injected properties before they were binded. Once a property is binded, all respective views with property binded to this key will be updated. Here is an example:
+A convenient feature about RapidIoC is there is no bind-then-inject order requirement. This means that you can register a view with injected properties before they were binded. Once a property is binded, all respective views with property binded to this key will be updated. Here is an example:
 
     class MyView : View
     {
@@ -18,7 +18,7 @@ A convenient feature about RapidMVC is there is no bind-then-inject order requir
     //now myView.StoredData property is updated
     Console.WriteLine(myView.StoredData); // = 42
 
-What actually happens under-the-hood, is as soon as you bind a property to a key, RapidMVC checks whether the binding already exists. If so, it will be appended with the new property and the property value will be set. If no binding with the provided key is found, a new binding with a _null_ value is created, and property is **not** updated, until a new value is set.
+What actually happens under-the-hood, is as soon as you bind a property to a key, RapidIoC checks whether the binding already exists. If so, it will be appended with the new property and the property value will be set. If no binding with the provided key is found, a new binding with a _null_ value is created, and property is **not** updated, until a new value is set.
 
 Dynamic injection also works if you need to update a binding at a runtime, i.e. you don't need to worry about manually notifying views or updating injected properties:
 
