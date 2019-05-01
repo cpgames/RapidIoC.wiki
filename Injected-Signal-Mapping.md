@@ -5,7 +5,7 @@ To have your signal property mapped to a member method, the following conditions
 * Member method listener must consist of the same base name (i.e. "Initialize", but with an "On" prefix -> `OnInitialize()`).
 * Member method must have same number, order, and type of parameters as that of a signal.
 * Member must be of protected or public scope.
-* Signals are mapped only when view is registered with context, and signal binding is not `null`. However, value bindings can be created later, and the mapping will update automatically (see [Dynamic Injections](https://github.com/cpgames/RapidMVC/wiki/Dynamic-Injections))
+* Signals are mapped only when view is registered with context, and signal binding is not `null`. However, value bindings can be created later, and the mapping will update automatically (see [Dynamic Injections](https://github.com/cpgames/RapidIoC/wiki/Dynamic-Injections))
 
 Here's an example:
 
