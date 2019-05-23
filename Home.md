@@ -1,3 +1,6 @@
+Basic RapidIoC structure:
+![RapidIoC structure](https://www.chillpillgames.com/img/products/rapid/rapidIoCDiag.png)
+
 ### Contexts, Views, and Injections
 [Contexts and Bindings](https://github.com/cpgames/RapidMVC/wiki/Contexts-and-Bindings)  
 [Views and Dependency Injections](https://github.com/cpgames/RapidMVC/wiki/Views-and-Dependency-Injections)  
